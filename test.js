@@ -70,7 +70,7 @@ globalThis.fetch = async (url, opts = {}) => {
   calls.push(`${opts.method || 'GET'} ${url.replace('https://api.github.com/repos/me/books', '')}`);
   const json = (d, status = 200) => ({ ok: status < 300, status, json: async () => d, headers: new Headers({ 'content-type': 'application/json' }) });
   if (url.includes('covers.openlibrary.org')) return { ok: true, headers: new Headers({ 'content-type': 'image/jpeg' }), arrayBuffer: async () => new ArrayBuffer(10) };
-  if (url.endsWith('/git/ref/heads/main')) return json({ object: { sha: 'head1' } });
+  if (url.endsWith('/git/ref/heads/main')) return globalThis.missing ? json({}, 404) : json({ object: { sha: 'head1' } });
   if (url.includes('/contents/books.json')) return json(stored);
   if (url.endsWith('/git/commits/head1')) return json({ tree: { sha: 'tree1' } });
   if (url.endsWith('/git/blobs')) return json({ sha: 'blob1' });
@@ -98,5 +98,12 @@ assert.ok(calls.includes('books.json:add,covers/7.jpg:del'), 'orphan cover remov
 globalThis.conflict = true;
 r = await call(books, { method: 'POST', cookie, body: { title: 'Race' } });
 assert.equal(r.status, 409, 'concurrent edit refused, not overwritten');
+
+globalThis.missing = true;
+r = await call(books, { cookie });
+assert.equal(r.status, 500);
+assert.match(r.body.error, /^GitHub repo, branch or books.json not found/, 'GET names the real cause');
+r = await call(books, { method: 'POST', cookie, body: { title: 'x' } });
+assert.match(r.body.error, /Nothing was changed\.$/);
 
 console.log('all checks passed');

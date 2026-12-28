@@ -42,6 +42,12 @@ export default async function handler(req, res) {
     console.error(e.message);
     if (e.message === 'title is required') return send(res, 400, { error: e.message });
     if (e.status === 422) return send(res, 409, { error: 'books changed in the meantime, reload and try again' });
-    send(res, 500, { error: 'save failed, nothing was changed' });
+    // Only you (logged in) see this, so name the real cause.
+    const hint = {
+      401: 'GitHub rejected the token (wrong or expired GITHUB_TOKEN)',
+      403: 'GitHub token lacks permission (needs Contents: Read and write on this repo)',
+      404: 'GitHub repo, branch or books.json not found: check GITHUB_REPO is "owner/name", GITHUB_BRANCH matches your branch, books.json is pushed, and the token was given access to this repo',
+    }[e.status] || e.message;
+    send(res, 500, { error: req.method === 'GET' ? hint : `${hint}. Nothing was changed.` });
   }
 }

@@ -13,7 +13,7 @@ async function api(path, opts = {}) {
   const r = await fetch(path, { ...opts, headers: { 'Content-Type': 'application/json' } });
   const data = await r.json().catch(() => ({}));
   if (r.status === 401 && path !== '/api/login') showLogin();
-  if (!r.ok) throw new Error(data.error || `error ${r.status}`);
+  if (!r.ok) throw Object.assign(new Error(data.error || `error ${r.status}`), { status: r.status });
   return data;
 }
 
@@ -66,7 +66,8 @@ async function load() {
     $('#app').hidden = false;
     renderLibrary();
   } catch (e) {
-    if (!$('#login').hidden) return; // not logged in
+    if (e.status === 401) return; // not logged in: api() already showed the login form
+    $('#login').hidden = true; // logged in, but loading failed: say why
     msg(e.message);
   }
 }
