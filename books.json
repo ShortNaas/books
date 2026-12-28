@@ -1,1 +1,20 @@
-[]
+[
+  {
+    "id": "ec607942-6b3e-422b-9947-3ecb1f93f1e4",
+    "title": "The Four Agreements",
+    "authors": [
+      "Don Miguel Ruiz"
+    ],
+    "cover": "covers/924521.jpg",
+    "pages": 144,
+    "year": 1997,
+    "isbn": "9781878424501",
+    "genre": "Non-fiction",
+    "status": "read",
+    "start": "2026-04-01",
+    "end": "2026-04-20",
+    "rating": 2,
+    "reason": "",
+    "note": "https://www.naas.work/books/The-Four-Agreements"
+  }
+]
