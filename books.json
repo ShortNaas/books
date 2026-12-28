@@ -16,5 +16,23 @@
     "rating": 2,
     "reason": "",
     "note": "https://www.naas.work/books/The-Four-Agreements"
+  },
+  {
+    "id": "8a13a13d-3cf7-4efd-9932-3e5eeaea67e8",
+    "title": "On the Shortness of Life",
+    "authors": [
+      "Seneca"
+    ],
+    "cover": "covers/9199824.jpg",
+    "pages": 44,
+    "year": 2016,
+    "isbn": "9781781399590",
+    "genre": "Philosophy",
+    "status": "reading",
+    "start": "2026-09-12",
+    "end": "",
+    "rating": null,
+    "reason": "",
+    "note": ""
   }
 ]
