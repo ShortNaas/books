@@ -51,7 +51,13 @@
       </select>
     </label>
     <label>Started <input name="start" type="date"></label>
-    <label>Finished <input name="end" type="date"></label>
+    <label>Finished / gave up <input name="end" type="date"></label>
+    <div class="wide" id="earlier-field">
+      <p class="dim">Earlier reads of this book</p>
+      <ul id="earlier"></ul>
+      <button type="button" id="add-earlier">Add earlier read</button>
+      <button type="button" id="read-again">Read again</button>
+    </div>
     <label class="wide" id="reason-field">Why I gave up <textarea name="reason" rows="2"></textarea></label>
     <label class="wide">Note link (https://…) <input name="note" type="url" pattern="https://.*"></label>
     <div class="row wide">
@@ -59,6 +65,12 @@
       <button type="button" id="cancel">Cancel</button>
       <button type="button" id="delete">Delete</button>
     </div>
+  </form>
+
+  <form id="goal">
+    <label>Reading goal for year (Sep–Aug) <input name="year" type="number" min="1" max="999" required> <span id="goal-range"></span></label>
+    <label>Books (0 removes it) <input name="goal" type="number" min="0" max="1000" required></label>
+    <button>Save goal</button>
   </form>
 
   <div id="library"></div>

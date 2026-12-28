@@ -1,7 +1,10 @@
+import { yearOf, yearRange, today } from '/calendar.js';
+
 // Dashboard. Builds DOM with textContent only (never innerHTML), so book data can't inject markup.
 const $ = (s) => document.querySelector(s);
 const msg = (t) => ($('#msg').textContent = t);
 let books = [];
+let goals = {};
 
 function el(tag, props = {}, ...kids) {
   const n = Object.assign(document.createElement(tag), props);
@@ -41,8 +44,28 @@ function renderLibrary() {
     return el('section', {}, el('h2', { textContent: `${name} (${list.length})` }),
       el('ul', {}, ...list.map((b) => row(b, b.cover && `/${b.cover}`, () => openForm(b)))));
   }));
-  const genres = [...new Set(books.map((b) => b.genre).filter(Boolean))].sort();
-  $('#genres').replaceChildren(...genres.map((g) => el('option', { value: g })));
+}
+
+// --- Genres: yours are remembered (most used first); Open Library subjects are offered as extra suggestions.
+const clean = (g) => g.toLowerCase().replace(/[^\p{L}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+const noFiction = (g) => clean(clean(g).replace(/\bfiction\b/g, ''));
+
+function myGenres() {
+  const count = {};
+  for (const b of books) if (b.genre) count[b.genre] = (count[b.genre] || 0) + 1;
+  return Object.keys(count).sort((a, b) => count[b] - count[a] || a.localeCompare(b));
+}
+
+// "Dystopian" matches subjects "Dystopian fiction" / "Fiction, dystopian"; "Science fiction" does not match "Science".
+function guessGenre(subjects) {
+  return myGenres().find((g) => subjects.some((s) => clean(g) === clean(s) || clean(g) === noFiction(s)));
+}
+
+function genreOptions(subjects = []) {
+  const mine = myGenres();
+  const known = new Set(mine.map(clean));
+  const extra = subjects.filter((s) => !known.has(clean(s)));
+  $('#genres').replaceChildren(...[...mine, ...extra].map((g) => el('option', { value: g })));
 }
 
 function openForm(b = {}) {
@@ -50,6 +73,10 @@ function openForm(b = {}) {
   f.reset();
   f.elements.id.value = f.elements.coverId.value = ''; // reset() doesn't clear hidden inputs
   for (const [k, v] of Object.entries(b)) if (f.elements[k] && v != null) f.elements[k].value = Array.isArray(v) ? v.join(', ') : v;
+  $('#earlier').replaceChildren(...(b.earlier || []).map(earlierRow));
+  $('#read-again').hidden = !b.id;
+  genreOptions(b.subjects);
+  if (!b.genre && b.subjects) f.elements.genre.value = guessGenre(b.subjects) || '';
   $('#edit-title').textContent = b.id ? 'Edit book' : 'New book';
   $('#delete').hidden = !b.id;
   f.hidden = false;
@@ -57,11 +84,56 @@ function openForm(b = {}) {
   f.elements.title.focus();
 }
 
+// --- Re-reads: each earlier read is a row of two unnamed date inputs (kept out of FormData, collected on save).
+function earlierRow(r = {}) {
+  const li = el('li', { className: 'row' },
+    el('label', { textContent: 'Started' }, el('input', { type: 'date', value: r.start || '', className: 'e-start' })),
+    el('label', { textContent: 'Finished' }, el('input', { type: 'date', value: r.end || '', className: 'e-end' })),
+    el('button', { type: 'button', textContent: 'Remove' }));
+  li.querySelector('button').addEventListener('click', () => li.remove());
+  return li;
+}
+
+const earlierReads = () => [...$('#earlier').children].map((li) =>
+  ({ start: li.querySelector('.e-start').value, end: li.querySelector('.e-end').value }));
+
+$('#add-earlier').addEventListener('click', () => $('#earlier').append(earlierRow()));
+
+// Moves the current read into "earlier" and starts a new one today; nothing is saved until you press Save.
+$('#read-again').addEventListener('click', () => {
+  const f = $('#edit').elements;
+  if (f.start.value || f.end.value) $('#earlier').append(earlierRow({ start: f.start.value, end: f.end.value }));
+  f.start.value = today();
+  f.end.value = '';
+  f.status.value = 'reading';
+  toggleReason();
+  msg('New read started today. Press Save to keep it.');
+});
+
+// --- Yearly reading goal.
+function showGoal() {
+  const f = $('#goal').elements;
+  f.goal.value = goals[f.year.value] || '';
+  const y = Number(f.year.value);
+  $('#goal-range').textContent = y >= 1 && y <= 999 ? yearRange(y).join(' to ') : '';
+}
+$('#goal').elements.year.addEventListener('input', showGoal);
+$('#goal').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  msg('Saving goal…');
+  try {
+    goals = await api('/api/goals', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(e.target))) });
+    msg('Goal saved. Live on the site in about 30 seconds.');
+  } catch (err) { msg(err.message); }
+});
+
 const toggleReason = () => ($('#reason-field').hidden = $('#edit').elements.status.value !== 'abandoned');
 
 async function load() {
   try {
-    books = await api('/api/books');
+    [books, goals] = await Promise.all([api('/api/books'), api('/api/goals')]);
+    $('#goal').elements.year.value = yearOf(today());
+    showGoal();
     $('#login').hidden = true;
     $('#app').hidden = false;
     renderLibrary();
@@ -112,7 +184,7 @@ $('#edit').addEventListener('submit', async (e) => {
   e.preventDefault();
   msg('Saving…');
   try {
-    books = await api('/api/books', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(e.target))) });
+    books = await api('/api/books', { method: 'POST', body: JSON.stringify({ ...Object.fromEntries(new FormData(e.target)), earlier: earlierReads() }) });
     e.target.hidden = true;
     renderLibrary();
     msg('Saved. Live on the site in about 30 seconds.');
