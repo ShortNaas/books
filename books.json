@@ -34,5 +34,23 @@
     "rating": null,
     "reason": "",
     "note": ""
+  },
+  {
+    "id": "d340c1f1-0857-4584-bddc-4d59ad7542d6",
+    "title": "The Disease to Please",
+    "authors": [
+      "Harriet B. Braiker"
+    ],
+    "cover": "covers/1077092.jpg",
+    "pages": 286,
+    "year": 2000,
+    "isbn": "9780071364102",
+    "genre": "Self-help",
+    "status": "abandoned",
+    "start": "2025-08-12",
+    "end": "",
+    "rating": null,
+    "reason": "Not for me I guess.",
+    "note": ""
   }
 ]
