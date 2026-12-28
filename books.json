@@ -52,5 +52,23 @@
     "rating": null,
     "reason": "Not for me I guess.",
     "note": ""
+  },
+  {
+    "id": "3a2f805f-b4ba-48c6-8e25-96e2bc60ea0a",
+    "title": "1984",
+    "authors": [
+      "George Orwell"
+    ],
+    "cover": "covers/9267242.jpg",
+    "pages": 314,
+    "year": 1949,
+    "isbn": "9781957240695",
+    "genre": "Dystopian",
+    "status": "want",
+    "start": "",
+    "end": "",
+    "rating": null,
+    "reason": "",
+    "note": ""
   }
 ]
