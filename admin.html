@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Books · admin</title>
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/admin.js"></script>
+</head>
+<body>
+<header><h1>Books · admin</h1><a href="/">view site</a></header>
+<p id="msg" role="status"></p>
+
+<form id="login" hidden>
+  <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+  <label>6-digit code <input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="\d{6}" maxlength="6" required></label>
+  <button>Log in</button>
+</form>
+
+<div id="app" hidden>
+  <form id="search">
+    <label>Find a book (title and/or author) <input name="q" type="search" required></label>
+    <button>Search</button>
+    <button type="button" id="manual">Add manually</button>
+    <button type="button" id="logout">Log out</button>
+  </form>
+  <ul id="results"></ul>
+
+  <form id="edit" hidden>
+    <h2 class="wide" id="edit-title">Book</h2>
+    <input type="hidden" name="id"><input type="hidden" name="coverId">
+    <label class="wide">Title <input name="title" required></label>
+    <label class="wide">Author(s), comma separated <input name="authors"></label>
+    <label>Pages <input name="pages" type="number" min="1"></label>
+    <label>Year <input name="year" type="number"></label>
+    <label>ISBN <input name="isbn"></label>
+    <label>Genre <input name="genre" list="genres"></label>
+    <datalist id="genres"></datalist>
+    <label>Status
+      <select name="status">
+        <option value="want">Want to read</option>
+        <option value="reading">Reading</option>
+        <option value="read">Read</option>
+        <option value="abandoned">Gave up</option>
+      </select>
+    </label>
+    <label>Rating
+      <select name="rating">
+        <option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+      </select>
+    </label>
+    <label>Started <input name="start" type="date"></label>
+    <label>Finished <input name="end" type="date"></label>
+    <label class="wide" id="reason-field">Why I gave up <textarea name="reason" rows="2"></textarea></label>
+    <label class="wide">Note link (https://…) <input name="note" type="url" pattern="https://.*"></label>
+    <div class="row wide">
+      <button>Save</button>
+      <button type="button" id="cancel">Cancel</button>
+      <button type="button" id="delete">Delete</button>
+    </div>
+  </form>
+
+  <div id="library"></div>
+</div>
+</body>
+</html>
