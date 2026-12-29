@@ -77,7 +77,7 @@
     "authors": [
       "Fyodor Doestoyevsky"
     ],
-    "cover": "",
+    "cover": "covers/u-537fbc06-3526-4d3d-9069-caa0fe98e167.jpg",
     "pages": 167,
     "year": 2007,
     "isbn": "9781425054472",
@@ -85,6 +85,7 @@
     "status": "read",
     "start": "2026-03-05",
     "end": "2026-03-31",
+    "earlier": [],
     "rating": 5,
     "reason": "",
     "note": "https://www.naas.work/books/notes-from-underground"
