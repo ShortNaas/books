@@ -89,5 +89,24 @@
     "rating": 5,
     "reason": "",
     "note": "https://www.naas.work/books/notes-from-underground"
+  },
+  {
+    "id": "bb33dd69-8458-4c3c-bf98-e918f07cbee8",
+    "title": "ከአሜን ባሻገር",
+    "authors": [
+      "በዕውቀቱ ሥዩም"
+    ],
+    "cover": "",
+    "pages": 246,
+    "year": 2015,
+    "isbn": "",
+    "genre": "History",
+    "status": "read",
+    "start": "2024-11-27",
+    "end": "2024-12-05",
+    "earlier": [],
+    "rating": 5,
+    "reason": "",
+    "note": ""
   }
 ]
