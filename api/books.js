@@ -1,5 +1,6 @@
 import { send, loggedIn, sameOrigin, readJson } from '../lib/auth.js';
-import { cleanBook, loadData, commit, fetchCover, sendError } from '../lib/books.js';
+import crypto from 'node:crypto';
+import { cleanBook, loadData, commit, fetchCover, checkUpload, sendError } from '../lib/books.js';
 
 // GET: list (fresh from GitHub, not the possibly-30s-old site).  POST: add/update one book.  DELETE ?id=: remove one.
 export default async function handler(req, res) {
@@ -11,16 +12,22 @@ export default async function handler(req, res) {
     if (req.method === 'GET') return send(res, 200, books);
 
     if (req.method === 'POST') {
-      const input = await readJson(req);
+      const input = await readJson(req, 1_500_000); // room for an uploaded cover
       const i = books.findIndex((b) => b.id === input.id);
       const book = cleanBook(input, i >= 0 ? books[i] : {});
       const files = [];
-      if (input.coverId && book.cover !== `covers/${input.coverId}.jpg`) {
+      // New cover: your own upload wins over an Open Library pick.
+      let cover = null;
+      if (input.coverUpload) cover = { path: `covers/u-${crypto.randomUUID()}.jpg`, base64: checkUpload(input.coverUpload) };
+      else if (input.coverId && book.cover !== `covers/${input.coverId}.jpg`) {
         const base64 = await fetchCover(input.coverId);
-        if (base64) {
-          book.cover = `covers/${input.coverId}.jpg`;
-          files.push({ path: book.cover, base64 });
-        }
+        if (base64) cover = { path: `covers/${input.coverId}.jpg`, base64 };
+      }
+      if (cover) {
+        const old = book.cover;
+        book.cover = cover.path;
+        files.push(cover);
+        if (old && !books.some((b, j) => j !== i && b.cover === old)) files.push({ path: old, delete: true });
       }
       if (i >= 0) books[i] = book; else books.push(book);
       await commit(head, `${i >= 0 ? 'Update' : 'Add'}: ${book.title}`, [{ path: 'books.json', json: books }, ...files]);
@@ -39,7 +46,7 @@ export default async function handler(req, res) {
 
     send(res, 405, { error: 'method not allowed' });
   } catch (e) {
-    if (e.message === 'title is required') return send(res, 400, { error: e.message });
+    if (e.bad) return send(res, 400, { error: e.message });
     sendError(req, res, e);
   }
 }

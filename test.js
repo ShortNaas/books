@@ -149,6 +149,17 @@ assert.equal(r.status, 200);
 assert.deepEqual(stored.map((x) => x.title), ['Dune']);
 assert.ok(calls.includes('books.json:add,covers/7.jpg:del'), 'orphan cover removed');
 
+// Own cover upload: must be a real JPEG; replaces (and deletes) the old cover in the same commit.
+const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(200)]).toString('base64');
+const dune = stored[0];
+r = await call(books, { method: 'POST', cookie, body: { ...dune, coverUpload: jpeg } });
+assert.equal(r.status, 200);
+assert.match(stored[0].cover, /^covers\/u-[0-9a-f-]{36}\.jpg$/);
+assert.ok(calls.includes(`books.json:add,${stored[0].cover}:add,covers/123.jpg:del`), 'upload + old cover deleted in one commit');
+r = await call(books, { method: 'POST', cookie, body: { ...dune, coverUpload: Buffer.from('<svg onload=alert(1)>'.repeat(10)).toString('base64') } });
+assert.deepEqual([r.status, r.body.error], [400, 'cover must be a JPEG under 1 MB']);
+assert.equal((await call(books, { method: 'POST', cookie, body: { title: 'x', coverId: '../etc' } })).status, 400);
+
 globalThis.conflict = true;
 r = await call(books, { method: 'POST', cookie, body: { title: 'Race' } });
 assert.equal(r.status, 409, 'concurrent edit refused, not overwritten');

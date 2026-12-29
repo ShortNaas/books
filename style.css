@@ -1,5 +1,5 @@
-:root { color-scheme: light dark; --fg: #222; --bg: #fdfdfb; --dim: #777; --line: #ddd; }
-@media (prefers-color-scheme: dark) { :root { --fg: #e6e6e3; --bg: #161616; --dim: #8a8a8a; --line: #333; } }
+:root { color-scheme: light dark; --fg: #222; --bg: #fdfdfb; --dim: #777; --line: #ddd; --good: #2f9e44; }
+@media (prefers-color-scheme: dark) { :root { --fg: #e6e6e3; --bg: #161616; --dim: #8a8a8a; --line: #333; --good: #51cf66; } }
 
 * { box-sizing: border-box; }
 body { margin: 0 auto; max-width: 42rem; padding: 2rem 1.25rem; font: 16px/1.5 system-ui, sans-serif; color: var(--fg); background: var(--bg); }
@@ -36,7 +36,13 @@ nav { margin-bottom: 1.5rem; }
 .goal label { display: block; font-size: .9rem; color: var(--dim); margin-bottom: 1.5rem; }
 .years li { padding: .5rem 0; border-top: 1px solid var(--line); }
 .years label { display: block; color: var(--fg); font-size: 1rem; }
-.goal progress, .years progress { display: block; width: 100%; height: .5rem; margin-top: .3rem; accent-color: var(--fg); }
+/* green fill on a grey track, same in every browser */
+progress { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: .5rem; margin-top: .3rem; border: 0; border-radius: 1rem; overflow: hidden; background: var(--line); }
+progress::-webkit-progress-bar { background: var(--line); }
+progress::-webkit-progress-value { background: var(--good); border-radius: 1rem; }
+progress::-moz-progress-bar { background: var(--good); border-radius: 1rem; }
+#cover-preview { width: 80px; height: 120px; object-fit: cover; flex: none; }
+#goal-range { margin: 0; }
 .stats { margin-bottom: 1rem; }
 .stats li { padding: .15rem 0; }
 #earlier { margin: .25rem 0; }

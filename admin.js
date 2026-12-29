@@ -74,6 +74,7 @@ function openForm(b = {}) {
   f.elements.id.value = f.elements.coverId.value = ''; // reset() doesn't clear hidden inputs
   for (const [k, v] of Object.entries(b)) if (f.elements[k] && v != null) f.elements[k].value = Array.isArray(v) ? v.join(', ') : v;
   $('#earlier').replaceChildren(...(b.earlier || []).map(earlierRow));
+  showCover(b.cover ? `/${b.cover}` : b.coverId ? `https://covers.openlibrary.org/b/id/${b.coverId}-M.jpg` : '');
   $('#read-again').hidden = !b.id;
   genreOptions(b.subjects);
   if (!b.genre && b.subjects) f.elements.genre.value = guessGenre(b.subjects) || '';
@@ -82,6 +83,29 @@ function openForm(b = {}) {
   f.hidden = false;
   toggleReason();
   f.elements.title.focus();
+}
+
+// --- Cover: preview, and your own image shrunk to 400px JPEG in the browser (also strips photo metadata like GPS).
+function showCover(src) {
+  const img = $('#cover-preview');
+  img.hidden = !src;
+  if (src) img.src = src; else img.removeAttribute('src');
+}
+
+$('#cover-file').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (file) showCover(URL.createObjectURL(file));
+});
+
+async function shrinkCover(file) {
+  let img;
+  try { img = await createImageBitmap(file); } catch { throw new Error("Couldn't read that image, try a JPEG or PNG"); }
+  const w = Math.min(400, img.width), h = Math.round((img.height * w) / img.width);
+  const canvas = Object.assign(document.createElement('canvas'), { width: w, height: h });
+  canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+  const blob = await new Promise((ok) => canvas.toBlob(ok, 'image/jpeg', 0.85));
+  const dataUrl = await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); });
+  return dataUrl.split(',')[1];
 }
 
 // --- Re-reads: each earlier read is a row of two unnamed date inputs (kept out of FormData, collected on save).
@@ -184,7 +208,9 @@ $('#edit').addEventListener('submit', async (e) => {
   e.preventDefault();
   msg('Saving…');
   try {
-    books = await api('/api/books', { method: 'POST', body: JSON.stringify({ ...Object.fromEntries(new FormData(e.target)), earlier: earlierReads() }) });
+    const file = $('#cover-file').files[0];
+    const coverUpload = file ? await shrinkCover(file) : undefined;
+    books = await api('/api/books', { method: 'POST', body: JSON.stringify({ ...Object.fromEntries(new FormData(e.target)), earlier: earlierReads(), coverUpload }) });
     e.target.hidden = true;
     renderLibrary();
     msg('Saved. Live on the site in about 30 seconds.');

@@ -30,6 +30,10 @@
   <form id="edit" hidden>
     <h2 class="wide" id="edit-title">Book</h2>
     <input type="hidden" name="id"><input type="hidden" name="coverId">
+    <div class="row wide">
+      <img id="cover-preview" alt="Cover" width="80" height="120" hidden>
+      <label>Cover image (your own, optional) <input id="cover-file" type="file" accept="image/*"></label>
+    </div>
     <label class="wide">Title <input name="title" required></label>
     <label class="wide">Author(s), comma separated <input name="authors"></label>
     <label>Pages <input name="pages" type="number" min="1"></label>
@@ -68,9 +72,10 @@
   </form>
 
   <form id="goal">
-    <label>Reading goal for year (Sep–Aug) <input name="year" type="number" min="1" max="999" required> <span id="goal-range"></span></label>
+    <label>Reading goal for year (Sep–Aug) <input name="year" type="number" min="1" max="999" required></label>
     <label>Books (0 removes it) <input name="goal" type="number" min="0" max="1000" required></label>
     <button>Save goal</button>
+    <p id="goal-range" class="dim wide"></p>
   </form>
 
   <div id="library"></div>
